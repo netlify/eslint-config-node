@@ -3,10 +3,11 @@ import js from '@eslint/js'
 import markdown from '@eslint/markdown'
 import comments from '@eslint-community/eslint-plugin-eslint-comments/configs'
 import prettier from 'eslint-config-prettier'
+import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript'
 import ava from 'eslint-plugin-ava'
 import cypress from 'eslint-plugin-cypress'
 import html from 'eslint-plugin-html'
-import importPlugin from 'eslint-plugin-import'
+import { createNodeResolver, flatConfigs as importConfigs } from 'eslint-plugin-import-x'
 import nodePlugin from 'eslint-plugin-n'
 import promise from 'eslint-plugin-promise'
 import react from 'eslint-plugin-react'
@@ -151,23 +152,22 @@ const rules = {
     { allow: ['eslint-disable-next-line', 'eslint-disable', 'eslint-enable'] },
   ],
 
-  'import/extensions': [2, 'never', { json: 'always' }],
-  'import/max-dependencies': [2, { max: 20 }],
-  'import/newline-after-import': 2,
-  'import/no-amd': 2,
-  'import/no-anonymous-default-export': 2,
-  'import/no-cycle': 2,
-  'import/no-deprecated': 2,
-  'import/no-dynamic-require': [2, { esmodule: true }],
-  'import/no-extraneous-dependencies': 2,
-  'import/no-mutable-exports': 2,
-  'import/no-named-default': 2,
-  'import/no-namespace': 2,
-  'import/no-self-import': 2,
-  'import/no-unassigned-import': [2, { allow: ['*polyfill*', '**/*polyfill*', 'log-process-errors/**'] }],
-  'import/no-unresolved': [2, { commonjs: true }],
-  'import/no-useless-path-segments': [2, { commonjs: true }],
-  'import/order': [
+  'import-x/extensions': [2, 'never', { json: 'always' }],
+  'import-x/max-dependencies': [2, { max: 20 }],
+  'import-x/newline-after-import': 2,
+  'import-x/no-amd': 2,
+  'import-x/no-anonymous-default-export': 2,
+  'import-x/no-cycle': 2,
+  'import-x/no-deprecated': 2,
+  'import-x/no-dynamic-require': [2, { esmodule: true }],
+  'import-x/no-extraneous-dependencies': 2,
+  'import-x/no-mutable-exports': 2,
+  'import-x/no-named-default': 2,
+  'import-x/no-namespace': 2,
+  'import-x/no-unassigned-import': [2, { allow: ['*polyfill*', '**/*polyfill*', 'log-process-errors/**'] }],
+  'import-x/no-unresolved': [2, { commonjs: true }],
+  'import-x/no-useless-path-segments': [2, { commonjs: true }],
+  'import-x/order': [
     2,
     {
       'newlines-between': 'always',
@@ -297,17 +297,15 @@ const rules = {
 }
 
 const settings = {
-  'import/parsers': {
+  'import-x/parsers': {
     '@typescript-eslint/parser': ['.cts', '.mts', '.ts', '.tsx'],
   },
-  'import/resolver': {
-    node: {
+  'import-x/resolver-next': [
+    createNodeResolver({
       extensions: ['.cjs', '.mjs', '.js', '.jsx', '.d.ts', '.cts', '.mts', '.ts', '.tsx'],
-    },
-    typescript: {
-      alwaysTryTypes: true,
-    },
-  },
+    }),
+    createTypeScriptImportResolver({ alwaysTryTypes: true }),
+  ],
   node: {
     tryExtensions: ['.cjs', '.mjs', '.js', '.cts', '.mts', '.ts', '.d.ts'],
   },
@@ -320,7 +318,7 @@ const presets = [
   js.configs.recommended,
   comments.recommended,
   nodePlugin.configs['flat/recommended'],
-  importPlugin.flatConfigs.recommended,
+  importConfigs.recommended,
   promise.configs['flat/recommended'],
   ava.configs['flat/recommended'],
   react.configs.flat.recommended,
@@ -371,7 +369,7 @@ const overrides = [
       // Using literal numbers is simpler in documentation examples
       'no-magic-numbers': 0,
 
-      'import/no-unresolved': 0,
+      'import-x/no-unresolved': 0,
       'n/no-missing-require': 0,
       'n/no-missing-import': 0,
 
@@ -382,11 +380,11 @@ const overrides = [
       'n/no-unpublished-require': 0,
       'n/no-extraneous-require': 0,
       'n/no-extraneous-import': 0,
-      'import/no-extraneous-dependencies': 0,
+      'import-x/no-extraneous-dependencies': 0,
     },
   },
   // TypeScript-specific settings.
-  ...[...tsConfigs.recommended, importPlugin.flatConfigs.typescript].map((config) => ({
+  ...[...tsConfigs.recommended, importConfigs.typescript].map((config) => ({
     ...config,
     files: TS_FILES,
   })),
@@ -462,7 +460,7 @@ const recommended = [
     files: ['**/*.mjs'],
     languageOptions: MODULE,
     rules: {
-      'import/extensions': [2, 'always'],
+      'import-x/extensions': [2, 'always'],
     },
   },
   ...overrides,
@@ -475,7 +473,7 @@ const esm = [
   {
     name: 'netlify/esm',
     rules: {
-      'import/extensions': [2, 'ignorePackages'],
+      'import-x/extensions': [2, 'ignorePackages'],
     },
   },
   {

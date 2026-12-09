@@ -23,6 +23,6 @@ Object.entries(configs).forEach(([name, config]) => {
   test(`${name}: invalid files have errors`, async (t) => {
     const ruleIds = await lint(config, ['invalid.mjs'])
     t.true(ruleIds.includes('no-var'))
-    t.true(ruleIds.includes('import/no-anonymous-default-export'))
+    t.true(ruleIds.includes('import-x/no-anonymous-default-export'))
   })
 })
