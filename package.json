@@ -1,16 +1,14 @@
 {
   "name": "@netlify/eslint-config-node",
   "version": "7.0.2",
-  "type": "commonjs",
+  "type": "module",
   "exports": {
-    ".": "./.eslintrc.cjs",
-    "./.eslintrc_esm.cjs": "./.eslintrc_esm.cjs",
+    ".": "./index.js",
     "./.prettierrc.json": "./.prettierrc.json"
   },
-  "main": "./.eslintrc.cjs",
+  "main": "./index.js",
   "files": [
-    ".eslintrc.cjs",
-    ".eslintrc_esm.cjs",
+    "index.js",
     ".prettierrc.json",
     ".editorconfig",
     ".gitattributes",
@@ -40,8 +38,8 @@
     "prepare": "husky"
   },
   "config": {
-    "eslint": "--ignore-path .gitignore --cache --format=codeframe --max-warnings=0 \"{bin,.github}/**/*.{cjs,mjs,js,html}\" \".*.{cjs,mjs,js}\"",
-    "prettier": "--ignore-path .gitignore --loglevel=warn \"{bin,.github}/**/*.{cjs,mjs,js,md,yml,json,html}\" \"*.{cjs,mjs,js,yml,json,html}\" \"!**/package-lock.json\" \"!CHANGELOG.md\""
+    "eslint": "--cache --format=codeframe --max-warnings=0 \"{bin,test,.github}/**/*.{cjs,mjs,js,html}\" \"*.{cjs,mjs,js}\"",
+    "prettier": "--ignore-path .gitignore --loglevel=warn \"{bin,test,.github}/**/*.{cjs,mjs,js,md,yml,json,html}\" \"*.{cjs,mjs,js,yml,json,html}\" \"!**/package-lock.json\" \"!CHANGELOG.md\""
   },
   "description": "ESLint and Prettier configuration for Netlify Node.js projects",
   "keywords": [
@@ -49,9 +47,6 @@
     "eslintconfig",
     "prettier",
     "prettierrc",
-    "standard",
-    "standard style",
-    "JavaScript Standard Style",
     "editorconfig",
     "lint",
     "configuration",
@@ -59,8 +54,7 @@
     "strict",
     "modern",
     "modularity",
-    "functional",
-    "fp"
+    "functional"
   ],
   "license": "Apache-2.0",
   "repository": {
@@ -77,42 +71,41 @@
   },
   "dependencies": {
     "@babel/core": "^7.13.8",
-    "@babel/eslint-parser": "^7.13.8",
+    "@babel/eslint-parser": "^7.29.17",
     "@commitlint/cli": "^20.4.0",
     "@commitlint/config-conventional": "^20.4.0",
-    "@typescript-eslint/eslint-plugin": "^5.0.0",
-    "@typescript-eslint/parser": "^5.0.0",
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
+    "@eslint/js": "^9.39.5",
+    "@eslint/markdown": "^8.0.3",
+    "@typescript-eslint/parser": "^8.0.0",
     "cross-env": "^7.0.2",
-    "eslint": "^8.0.0",
-    "eslint-config-prettier": "^8.0.0",
-    "eslint-config-standard": "^17.0.0",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-formatter-codeframe": "^7.32.1",
     "eslint-import-resolver-node": "^0.3.4",
-    "eslint-import-resolver-typescript": "^3.0.0",
-    "eslint-plugin-ava": "^13.0.0",
-    "eslint-plugin-cypress": "^2.12.1",
-    "eslint-plugin-eslint-comments": "^3.2.0",
-    "eslint-plugin-fp": "^2.3.0",
-    "eslint-plugin-html": "^7.0.0",
-    "eslint-plugin-import": "^2.25.1",
-    "eslint-plugin-markdown": "^3.0.0",
-    "eslint-plugin-n": "^15.2.4",
-    "eslint-plugin-promise": "^6.0.0",
-    "eslint-plugin-react": "^7.21.5",
-    "eslint-plugin-unicorn": "^43.0.0",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "eslint-plugin-ava": "^15.1.0",
+    "eslint-plugin-cypress": "^6.4.4",
+    "eslint-plugin-html": "^8.2.1",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-n": "^18.6.0",
+    "eslint-plugin-promise": "^7.3.0",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-unicorn": "^65.0.1",
     "eslint-plugin-you-dont-need-lodash-underscore": "^6.10.0",
-    "execa": "^6.0.0",
+    "globals": "^17.15.0",
     "husky": "^9.1.7",
-    "is-ci": "^3.0.0",
     "npm-run-all2": "^5.0.0",
     "prettier": "^2.1.2",
-    "statuses": "^2.0.1"
+    "statuses": "^2.0.1",
+    "tinyexec": "^1.5.1",
+    "typescript-eslint": "^8.75.0"
   },
   "devDependencies": {
     "ava": "^4.0.0"
   },
   "engines": {
-    "node": ">=16.0.0"
+    "node": "^20.19.0 || ^22.13.0 || >=24"
   },
   "ava": {
     "verbose": true

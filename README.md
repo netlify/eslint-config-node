@@ -14,18 +14,23 @@ Linting and formatting configuration shared by Netlify Node.js repositories:
 If you're creating a new repository, you can use the
 [following GitHub template](https://github.com/netlify/node-template). Otherwise, please follow those steps:
 
-- Add a `.eslintrc.cjs` file to the root of the project. Individual `rules` and `overrides` can be tweaked for the
-  specific project.
+- Add an `eslint.config.js` file to the root of the project. Individual rules can be tweaked for the specific project by
+  adding more configuration objects.
 
 ```js
-// Use '@netlify/eslint-config-node/esm' if the repository is using pure ES modules
-const { overrides } = require('@netlify/eslint-config-node')
+import { configs } from '@netlify/eslint-config-node'
 
-module.exports = {
-  extends: '@netlify/eslint-config-node',
-  rules: {},
-  overrides: [...overrides],
-}
+const config = [
+  // Files which should not be linted
+  { ignores: ['build/'] },
+  // Use `configs.recommended` if the repository is not using pure ES modules
+  ...configs.esm,
+  {
+    rules: {},
+  },
+]
+
+export default config
 ```
 
 - Add the following `.prettierrc.json` to the root of the project:
@@ -53,7 +58,7 @@ module.exports = {
     "format:fix:prettier": "cross-env-shell prettier --write $npm_package_config_prettier"
   },
   "config": {
-    "eslint": "--ignore-path .gitignore --cache --format=codeframe --max-warnings=0 \"{src,scripts,tests,.github}/**/*.{cjs,mjs,js,md,html}\" \"*.{cjs,mjs,js,md,html}\" \".*.{cjs,mjs,js,md,html}\"",
+    "eslint": "--cache --format=codeframe --max-warnings=0 \"{src,scripts,tests,.github}/**/*.{cjs,mjs,js,md,html}\" \"*.{cjs,mjs,js,md,html}\" \".*.{cjs,mjs,js,md,html}\"",
     "prettier": "--ignore-path .gitignore --loglevel=warn \"{src,scripts,tests,.github}/**/*.{cjs,mjs,js,md,yml,json,html}\" \"*.{cjs,mjs,js,yml,json,html}\" \".*.{cjs,mjs,js,yml,json,html}\" \"!package-lock.json\""
   }
 }
