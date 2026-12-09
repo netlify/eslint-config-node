@@ -31,3 +31,30 @@ jobs:
         if: "${{ matrix.node-version == '*' }}"
       - name: Tests
         run: npm run test:ci
+  commitlint:
+    name: Lint commit messages
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Git checkout
+        uses: actions/checkout@v4
+        with:
+          # Full history, so the commits between base and head are available
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '*'
+          cache: npm
+          check-latest: true
+      - name: Install dependencies
+        run: npm install
+      - name: Lint commit messages
+        run: npx commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}

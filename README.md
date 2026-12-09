@@ -7,7 +7,6 @@ Linting and formatting configuration shared by Netlify Node.js repositories:
 - [Prettier](https://prettier.io/)
 - [Editorconfig](https://editorconfig.org/)
 - `.gitattributes`
-- `.husky/`
 
 ## How to add to a new Node.js repository
 

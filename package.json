@@ -12,8 +12,7 @@
     ".prettierrc.json",
     ".editorconfig",
     ".gitattributes",
-    "bin/*.mjs",
-    ".husky/*"
+    "bin/*.mjs"
   ],
   "bin": {
     "run-e": "./bin/run_e.mjs",
@@ -34,8 +33,7 @@
     "test:ci": "run-s test:ci:*",
     "test:dev:ava": "ava",
     "test:ci:ava": "ava",
-    "prepublishOnly": "npm ci && npm test",
-    "prepare": "husky"
+    "prepublishOnly": "npm ci && npm test"
   },
   "config": {
     "eslint": "--cache --format=codeframe --max-warnings=0 \"{bin,test,.github}/**/*.{cjs,mjs,js,html}\" \"*.{cjs,mjs,js}\"",
@@ -93,7 +91,6 @@
     "eslint-plugin-unicorn": "^65.0.1",
     "eslint-plugin-you-dont-need-lodash-underscore": "^6.10.0",
     "globals": "^17.15.0",
-    "husky": "^9.1.7",
     "npm-run-all2": "^5.0.0",
     "prettier": "^2.1.2",
     "statuses": "^2.0.1",
