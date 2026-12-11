@@ -1,14 +1,15 @@
 #!/usr/bin/env node
-import { argv } from 'process'
+import process, { argv, env } from 'process'
 
-import { execaCommand } from 'execa'
-import isCI from 'is-ci'
+import { x } from 'tinyexec'
 
 const [, , command] = argv
+const isCI = Boolean(env.CI)
 
 const runCI = async function () {
   if (isCI) {
-    await execaCommand(command, { stdio: 'inherit' })
+    const { exitCode } = await x(command, [], { nodeOptions: { stdio: 'inherit', shell: true } })
+    process.exitCode = exitCode ?? 1
   }
 }
 

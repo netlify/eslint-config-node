@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import process, { argv } from 'process'
 
-import { execaCommand } from 'execa'
+import { x } from 'tinyexec'
 
 const [, , npmScript, npmScriptOnError] = argv
 
@@ -10,17 +10,17 @@ const [, , npmScript, npmScriptOnError] = argv
 // anything should be autofixed, while still autofixing it. Those tools do not
 // provide good CLI flags for this.
 const runOnError = async function () {
-  const { failed, exitCode = DEFAULT_ERROR_EXIT_CODE } = await runNpmScript(npmScript)
-  if (!failed) {
+  const { exitCode } = await runNpmScript(npmScript)
+  if (exitCode === 0) {
     return
   }
 
   await runNpmScript(npmScriptOnError)
-  process.exitCode = exitCode
+  process.exitCode = exitCode ?? DEFAULT_ERROR_EXIT_CODE
 }
 
 const runNpmScript = function (npmScriptName) {
-  return execaCommand(`npm run ${npmScriptName}`, { stdio: 'inherit', reject: false })
+  return x('npm', ['run', npmScriptName], { nodeOptions: { stdio: 'inherit' } })
 }
 
 const DEFAULT_ERROR_EXIT_CODE = 1

@@ -7,25 +7,39 @@ Linting and formatting configuration shared by Netlify Node.js repositories:
 - [Prettier](https://prettier.io/)
 - [Editorconfig](https://editorconfig.org/)
 - `.gitattributes`
-- `.husky/`
 
 ## How to add to a new Node.js repository
 
 If you're creating a new repository, you can use the
 [following GitHub template](https://github.com/netlify/node-template). Otherwise, please follow those steps:
 
-- Add a `.eslintrc.cjs` file to the root of the project. Individual `rules` and `overrides` can be tweaked for the
-  specific project.
+- Install `@eslint/compat` as a development dependency. Its `includeIgnoreFile()` makes ESLint ignore the files listed
+  in the `.gitignore`.
+- Add an `eslint.config.mjs` file to the root of the project. Individual rules can be tweaked for the specific project by
+  adding more configuration objects.
 
 ```js
-// Use '@netlify/eslint-config-node/esm' if the repository is using pure ES modules
-const { overrides } = require('@netlify/eslint-config-node')
+import { fileURLToPath } from 'node:url'
 
-module.exports = {
-  extends: '@netlify/eslint-config-node',
-  rules: {},
-  overrides: [...overrides],
-}
+import { includeIgnoreFile } from '@eslint/compat'
+
+import { configs } from '@netlify/eslint-config-node'
+
+const gitignorePath = fileURLToPath(new URL('.gitignore', import.meta.url))
+
+const config = [
+  // Do not lint files ignored by Git
+  includeIgnoreFile(gitignorePath),
+  // Other files which should not be linted
+  { ignores: ['test/fixtures/'] },
+  // Use `configs.recommended` if the repository is not using pure ES modules
+  ...configs.esm,
+  {
+    rules: {},
+  },
+]
+
+export default config
 ```
 
 - Add the following `.prettierrc.json` to the root of the project:
@@ -35,9 +49,10 @@ module.exports = {
 ```
 
 - Copy the `commitlint.config.cjs`, `.editorconfig` and `.gitattributes` files to the root of the project.
-- Add the following properties to the `package.json`. Please replace the `config` globbing expressions to match the
-  files where the source JavaScript/Markdown/HTML/JSON/YAML files are located. `npm run format` should also be run
-  during `npm test` and `npm run format:ci` during CI
+- Add the following scripts to the `package.json`. ESLint lints every file matched by `eslint.config.mjs`, except the
+  ones ignored there. Please replace the Prettier globbing expressions to match the files where the source
+  JavaScript/Markdown/HTML/JSON/YAML files are located. `npm run format` should also be run during `npm test` and
+  `npm run format:ci` during CI
   ([example](https://github.com/netlify/cli/blob/main/.github/workflows/main.yml)).
 
 ```json
@@ -46,15 +61,11 @@ module.exports = {
     "format": "run-s format:check-fix:*",
     "format:ci": "run-s format:check:*",
     "format:check-fix:lint": "run-e format:check:lint format:fix:lint",
-    "format:check:lint": "cross-env-shell eslint $npm_package_config_eslint",
-    "format:fix:lint": "cross-env-shell eslint --fix $npm_package_config_eslint",
+    "format:check:lint": "eslint --cache --format=codeframe --max-warnings=0 .",
+    "format:fix:lint": "eslint --cache --format=codeframe --max-warnings=0 . --fix",
     "format:check-fix:prettier": "run-e format:check:prettier format:fix:prettier",
-    "format:check:prettier": "cross-env-shell prettier --check $npm_package_config_prettier",
-    "format:fix:prettier": "cross-env-shell prettier --write $npm_package_config_prettier"
-  },
-  "config": {
-    "eslint": "--ignore-path .gitignore --cache --format=codeframe --max-warnings=0 \"{src,scripts,tests,.github}/**/*.{cjs,mjs,js,md,html}\" \"*.{cjs,mjs,js,md,html}\" \".*.{cjs,mjs,js,md,html}\"",
-    "prettier": "--ignore-path .gitignore --loglevel=warn \"{src,scripts,tests,.github}/**/*.{cjs,mjs,js,md,yml,json,html}\" \"*.{cjs,mjs,js,yml,json,html}\" \".*.{cjs,mjs,js,yml,json,html}\" \"!package-lock.json\""
+    "format:check:prettier": "prettier --check --ignore-path .gitignore --loglevel=warn \"{src,scripts,tests,.github}/**/*.{cjs,mjs,js,md,yml,json,html}\" \"*.{cjs,mjs,js,yml,json,html}\" \".*.{cjs,mjs,js,yml,json,html}\" \"!package-lock.json\"",
+    "format:fix:prettier": "prettier --write --ignore-path .gitignore --loglevel=warn \"{src,scripts,tests,.github}/**/*.{cjs,mjs,js,md,yml,json,html}\" \"*.{cjs,mjs,js,yml,json,html}\" \".*.{cjs,mjs,js,yml,json,html}\" \"!package-lock.json\""
   }
 }
 ```
