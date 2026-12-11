@@ -13,15 +13,25 @@ Linting and formatting configuration shared by Netlify Node.js repositories:
 If you're creating a new repository, you can use the
 [following GitHub template](https://github.com/netlify/node-template). Otherwise, please follow those steps:
 
+- Install `@eslint/compat` as a development dependency. Its `includeIgnoreFile()` makes ESLint ignore the files listed
+  in the `.gitignore`.
 - Add an `eslint.config.mjs` file to the root of the project. Individual rules can be tweaked for the specific project by
   adding more configuration objects.
 
 ```js
+import { fileURLToPath } from 'node:url'
+
+import { includeIgnoreFile } from '@eslint/compat'
+
 import { configs } from '@netlify/eslint-config-node'
 
+const gitignorePath = fileURLToPath(new URL('.gitignore', import.meta.url))
+
 const config = [
-  // Files which should not be linted
-  { ignores: ['build/'] },
+  // Do not lint files ignored by Git
+  includeIgnoreFile(gitignorePath),
+  // Other files which should not be linted
+  { ignores: ['test/fixtures/'] },
   // Use `configs.recommended` if the repository is not using pure ES modules
   ...configs.esm,
   {
@@ -39,8 +49,8 @@ export default config
 ```
 
 - Copy the `commitlint.config.cjs`, `.editorconfig` and `.gitattributes` files to the root of the project.
-- Add the following scripts to the `package.json`. ESLint lints every file matched by `eslint.config.mjs`, so use
-  `ignores` there to exclude files. Please replace the Prettier globbing expressions to match the files where the source
+- Add the following scripts to the `package.json`. ESLint lints every file matched by `eslint.config.mjs`, except the
+  ones ignored there. Please replace the Prettier globbing expressions to match the files where the source
   JavaScript/Markdown/HTML/JSON/YAML files are located. `npm run format` should also be run during `npm test` and
   `npm run format:ci` during CI
   ([example](https://github.com/netlify/cli/blob/main/.github/workflows/main.yml)).
