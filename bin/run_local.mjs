@@ -9,7 +9,7 @@ const isCI = Boolean(env.CI)
 const runLocal = async function () {
   if (!isCI) {
     const { exitCode } = await x(command, [], { nodeOptions: { stdio: 'inherit', shell: true } })
-    process.exitCode = exitCode
+    process.exitCode = exitCode ?? 1
   }
 }
 

@@ -13,7 +13,7 @@ Linting and formatting configuration shared by Netlify Node.js repositories:
 If you're creating a new repository, you can use the
 [following GitHub template](https://github.com/netlify/node-template). Otherwise, please follow those steps:
 
-- Add an `eslint.config.js` file to the root of the project. Individual rules can be tweaked for the specific project by
+- Add an `eslint.config.mjs` file to the root of the project. Individual rules can be tweaked for the specific project by
   adding more configuration objects.
 
 ```js
