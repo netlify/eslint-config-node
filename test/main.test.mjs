@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'url'
 
-import test from 'ava'
 import { ESLint } from 'eslint'
+import { expect, test } from 'vitest'
 
 import { configs } from '../index.js'
 
@@ -16,13 +16,13 @@ const lint = async function (config, files) {
 const VALID_FILES = ['_valid.mjs', 'valid.cjs', 'valid.ts', 'valid.md', 'valid.html']
 
 Object.entries(configs).forEach(([name, config]) => {
-  test(`${name}: valid files have no errors`, async (t) => {
-    t.deepEqual(await lint(config, VALID_FILES), [])
+  test(`${name}: valid files have no errors`, async () => {
+    expect(await lint(config, VALID_FILES)).toEqual([])
   })
 
-  test(`${name}: invalid files have errors`, async (t) => {
+  test(`${name}: invalid files have errors`, async () => {
     const ruleIds = await lint(config, ['invalid.mjs'])
-    t.true(ruleIds.includes('no-var'))
-    t.true(ruleIds.includes('import-x/no-anonymous-default-export'))
+    expect(ruleIds).toContain('no-var')
+    expect(ruleIds).toContain('import-x/no-anonymous-default-export')
   })
 })
